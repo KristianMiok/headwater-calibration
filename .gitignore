@@ -70,3 +70,4 @@ logs/
 # uv (if you switch to uv later)
 .uv/
 uv.lock
+submission_DD_*/
