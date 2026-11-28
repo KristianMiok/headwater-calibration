@@ -29,6 +29,10 @@ only as a record.
 - `evalrun.py`                coverage before and after calibration by headwater status and record class.
 - `extra.py`                  training-set composition, basin bootstrap of the headwater gap, bias by distance
                               to the entity's own low-accuracy records (`KIND=rep python extra.py`).
+- `check_map_grids.py`        which map grid the low-accuracy coordinates sit on (TK25 quadrants on the DHDN
+                              datum, UTM 10 km on ETRS89 and ED50, LAEA 10 km, Gauss-Krueger, degree grids);
+                              needs `pyproj`.
+- `check_map_grids_figure4.py` the same for the eastern part of the Figure 4 layer (A. torrentium, basin 1173482).
 - `check_repaired_table.py`   the five moved WoCIDs, exposure of the focal entities, segments outside Europe,
                               basin for Figure 4.
 
