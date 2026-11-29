@@ -71,3 +71,12 @@ logs/
 .uv/
 uv.lock
 submission_DD_*/
+
+# Interim model output and tables from the v1 reruns (large; never commit)
+data/interim/
+data/raw_stored_table/
+data/replicate_surfaces_protocol_b/
+data/replicate_surfaces_protocol_b_stored_table/
+results/tables_stored_table/
+results/figures_DD_stored_table/
+results/figures_DD/

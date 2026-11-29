@@ -25,15 +25,19 @@ NON_FOCAL = ["Austropotamobius_fulcisianus_pooled", "Pontastacus_leptodactylus_p
 
 SCRIPTS = ["01_pilot_synthetic.py", "export_map_layer.py", "make_figures_dd.py",
            "protocol_b_headwater_analysis.py", "reproduce_tables.py",
-           "robustness_density_control.py"]
-TABLES = ["panel_conformal_x_headwater.csv", "panel_contamination_x_headwater.csv",
-          "panel_headwater_summary.csv", "panel_mondrian.csv", "panel_mondrian_xgboost.csv",
+           "robustness_density_control.py", "repair_master_table.py",
+           "final_v1/panel_tables.py", "final_v1/record_class_tables.py", "final_v1/segment_classes.py",
+           "final_v1/methods_numbers.py"]
+TABLES = ["panel_mondrian.csv", "panel_mondrian_xgboost.csv",
+          "record_class_composition.csv", "record_class_coverage.csv", "record_class_gap_bootstrap.csv",
+          "record_class_distance_to_pool.csv", "figure4_basin_coverage.csv", "figureS2_counts.csv",
           "protocol_b_headwater.csv", "robustness_density_control.csv",
           "map_layer_Austropotamobius_torrentium_pooled_random_forest_L20.csv",
           "map_layer_Pacifastacus_leniusculus_alien_random_forest_L20.csv",
           "figure2_bias_summary_DD.csv", "figureS1_within_group_correlations_DD.csv",
           "reproduced_panel.csv", "reproduced_table_S1.csv", "sensitivity_headwater_rule.csv",
-          "synthetic_binned.csv", "synthetic_correlations.csv"]
+          "synthetic_binned.csv", "synthetic_correlations.csv",
+          "methods_numbers.csv", "no_high_share.csv", "tk25_grid_shares.csv"]
 FIGURES = ["results/figures_DD/Fig_1.png", "results/figures_DD/Fig_2.png",
            "results/figures_DD/Fig_3.png", "results/figures_DD/Fig_S1.png",
            "results/figures/synthetic_pilot.png"]
@@ -87,6 +91,7 @@ for rel in FIGURES:
     add(rel)
 for entity in FOCAL:
     add(f"data/raw/{entity}/predictors.parquet")
+    add(f"data/raw/{entity}/segment_record_class.csv")
     for algo in ("random_forest", "xgboost"):
         add(f"data/raw/{entity}/benchmark_{algo}_combined.npy")
         for level in (3, 10, 20):
@@ -94,7 +99,9 @@ for entity in FOCAL:
 for entity in NON_FOCAL:
     add(f"data/raw/{entity}/predictors.parquet")
     add(f"data/raw/{entity}/benchmark_random_forest_combined.npy")
-    add(f"data/raw/{entity}/replicates_random_forest_combined_L20.npy")
+    for level in (20, 10):   # a unit whose low-accuracy pool is too small for 20% is reported at 10%
+        if (ROOT / "data" / "raw" / entity / f"replicates_random_forest_combined_L{level}.npy").exists():
+            add(f"data/raw/{entity}/replicates_random_forest_combined_L{level}.npy"); break
 for p in sorted((ROOT / "data" / "replicate_surfaces_protocol_b").rglob("*.parquet")):
     add(str(p.relative_to(ROOT)))
 
@@ -117,7 +124,7 @@ if problems:
 OUT.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for rel, data in members:
-        info = zipfile.ZipInfo(f"{TOP}/{rel}", date_time=(2026, 11, 25, 12, 0, 0))
+        info = zipfile.ZipInfo(f"{TOP}/{rel}", date_time=(2026, 11, 30, 12, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
         z.writestr(info, data)

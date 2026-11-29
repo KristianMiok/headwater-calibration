@@ -91,6 +91,7 @@ eidx = {e: i for i, e in enumerate(entities)}
 cmap = plt.get_cmap("tab10")
 ecol = {e: cmap(i % 10) for i, e in enumerate(entities)}
 
+YMIN = min(0.55, float(np.floor(panel[[c for c, _ in SCHEMES]].min().min() * 20) / 20) - 0.02)   # every point visible
 fig, axes = plt.subplots(2, 2, figsize=(10, 8), sharey=True)
 for r, (algo, algo_label) in enumerate(ALGOS):
     for c, grp in enumerate(GROUPS):
@@ -105,15 +106,14 @@ for r, (algo, algo_label) in enumerate(ALGOS):
         ax.axhline(0.95, ls="--", lw=1, color="grey", zorder=1)
         ax.set_xticks(range(len(SCHEMES)))
         ax.set_xticklabels([s[1] for s in SCHEMES])
-        ax.set_ylim(0.55, 1.02)
+        ax.set_ylim(YMIN, 1.02)
         if c == 0:
             ax.set_ylabel(f"{algo_label}\n\nEmpirical coverage")
         if r == 0:
             ax.set_title(grp)
 handles = [plt.Line2D([0], [0], marker="o", ls="", color=ecol[e], label=LABEL[e]) for e in entities]
 fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.02))
-fig.suptitle("Empirical coverage of 95% prediction intervals", y=0.98)
-fig.tight_layout(rect=[0, 0.04, 1, 0.96])
+fig.tight_layout(rect=[0, 0.04, 1, 1])
 fig.savefig(FIG / "Fig_1.png", dpi=300, bbox_inches="tight")
 plt.close(fig)
 print("wrote", FIG / "Fig_1.png")
@@ -142,8 +142,7 @@ shape_handles = [plt.Line2D([0], [0], marker="o", ls="", color="grey", label="St
 ent_handles = [plt.Line2D([0], [0], marker="s", ls="", color=ecol[e], label=LABEL[e]) for e in entities]
 fig.legend(handles=shape_handles + ent_handles, loc="lower center", ncol=3, frameon=False,
            bbox_to_anchor=(0.5, -0.08))
-fig.suptitle("Width inflation at 20% contamination: standard vs Mondrian LOBO", y=0.99)
-fig.tight_layout(rect=[0, 0.02, 1, 0.95])
+fig.tight_layout(rect=[0, 0.02, 1, 1])
 fig.savefig(FIG / "Fig_3.png", dpi=300, bbox_inches="tight")
 plt.close(fig)
 print("wrote", FIG / "Fig_3.png")
@@ -209,8 +208,7 @@ for c, (akey, alabel) in enumerate(ALGOS):
         ax.set_ylabel("Per-segment bias (ensemble mean − benchmark)")
 handles = [plt.Rectangle((0, 0), 1, 1, facecolor=GROUP_COLORS[g], alpha=0.75, edgecolor="black") for g in GROUPS]
 fig.legend(handles, GROUPS, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.02))
-fig.suptitle("Per-segment bias by group at 20% contamination", y=0.99)
-fig.tight_layout(rect=[0, 0.05, 1, 0.96])
+fig.tight_layout(rect=[0, 0.05, 1, 1])
 fig.savefig(FIG / "Fig_2.png", dpi=300, bbox_inches="tight")
 plt.close(fig)
 print("wrote", FIG / "Fig_2.png")
@@ -226,7 +224,6 @@ ax.axhline(0, color="black", lw=0.8)
 ax.set_xticks(x)
 ax.set_xticklabels([LABEL[k] for k in keys], rotation=20, ha="right", fontsize=9)
 ax.set_ylabel("Spearman ρ (local ID vs miscalibration)")
-ax.set_title("Within-group local ID vs miscalibration (random forest, 20% contamination)")
 ax.legend(frameon=False)
 fig.tight_layout()
 fig.savefig(FIG / "Fig_S1.png", dpi=300, bbox_inches="tight")

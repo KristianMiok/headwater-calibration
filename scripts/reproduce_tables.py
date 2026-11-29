@@ -21,7 +21,8 @@ panel_mondrian.csv, panel_mondrian_xgboost.csv and panel_headwater_summary.csv.
 
 Definitions (Methods 2.3 to 2.5)
 --------------------------------
-Prediction interval   2.5% and 97.5% quantiles across the 30 bootstrap replicates.
+Prediction interval   2.5% and 97.5% quantiles across the 30 replicate fits (which differ
+                      in the draw of contaminating records, of pseudo-absences and in the seed).
 Coverage              share of segments whose clean-data benchmark prediction
                       lies inside the interval.
 Bias                  replicate mean minus benchmark.
@@ -226,14 +227,15 @@ for entity in FOCAL + NON_FOCAL:
     n_missing, _, _, n_feat, n_up = load_predictors(entity)
     hw = n_missing >= MIN_MISSING
     bench = np.load(RAW / entity / "benchmark_random_forest_combined.npy").astype(float)
-    reps = np.load(RAW / entity / "replicates_random_forest_combined_L20.npy").astype(float)
+    level = 20 if (RAW / entity / "replicates_random_forest_combined_L20.npy").exists() else 10   # a unit whose pool is too small for 20%
+    reps = np.load(RAW / entity / f"replicates_random_forest_combined_L{level}.npy").astype(float)
     lo = np.quantile(reps, ALPHA / 2, axis=0)
     hi = np.quantile(reps, 1 - ALPHA / 2, axis=0)
     missed = ~((bench >= lo) & (bench <= hi))
     bias = reps.mean(axis=0) - bench
     width = hi - lo
     rows.append(dict(
-        entity=entity, n_total=len(bench), n_predictors=n_feat, n_upstream_predictors=n_up,
+        entity=entity, level=level, n_total=len(bench), n_predictors=n_feat, n_upstream_predictors=n_up,
         pct_hw=100 * hw.mean(),
         miscalib_hw=missed[hw].mean() if hw.any() else np.nan,
         miscalib_non_hw=missed[~hw].mean(),
