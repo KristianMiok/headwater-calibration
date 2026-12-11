@@ -71,6 +71,7 @@ logs/
 .uv/
 uv.lock
 submission_DD_*/
+submission_EE_*/
 
 # Interim model output and tables from the v1 reruns (large; never commit)
 data/interim/

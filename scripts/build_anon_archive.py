@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "submission_DD_2026-11-23" / "headwater-calibration-anon.zip"
+OUT = ROOT / "submission_EE_2026-12" / "headwater-calibration-anon.zip"
 TOP = "headwater-calibration-anon"
 
 FOCAL = ["Astacus_astacus", "Austropotamobius_torrentium_pooled",
@@ -27,7 +27,8 @@ SCRIPTS = ["01_pilot_synthetic.py", "export_map_layer.py", "make_figures_dd.py",
            "protocol_b_headwater_analysis.py", "reproduce_tables.py",
            "robustness_density_control.py", "repair_master_table.py",
            "final_v1/panel_tables.py", "final_v1/record_class_tables.py", "final_v1/segment_classes.py",
-           "final_v1/methods_numbers.py"]
+           "final_v1/methods_numbers.py",
+           "final_v1/local_only_analysis.py", "final_v1/extract_local_only.py"]
 TABLES = ["panel_mondrian.csv", "panel_mondrian_xgboost.csv",
           "record_class_composition.csv", "record_class_coverage.csv", "record_class_gap_bootstrap.csv",
           "record_class_distance_to_pool.csv", "figure4_basin_coverage.csv", "figureS2_counts.csv",
@@ -37,7 +38,9 @@ TABLES = ["panel_mondrian.csv", "panel_mondrian_xgboost.csv",
           "figure2_bias_summary_DD.csv", "figureS1_within_group_correlations_DD.csv",
           "reproduced_panel.csv", "reproduced_table_S1.csv", "sensitivity_headwater_rule.csv",
           "synthetic_binned.csv", "synthetic_correlations.csv",
-          "methods_numbers.csv", "no_high_share.csv", "tk25_grid_shares.csv"]
+          "methods_numbers.csv", "no_high_share.csv", "tk25_grid_shares.csv",
+          "local_only_panel.csv", "local_only_record_class.csv", "local_only_gap_bootstrap.csv",
+          "local_only_info.csv", "local_only_analysis_output.txt"]
 FIGURES = ["results/figures_DD/Fig_1.png", "results/figures_DD/Fig_2.png",
            "results/figures_DD/Fig_3.png", "results/figures_DD/Fig_S1.png",
            "results/figures/synthetic_pilot.png"]
@@ -96,6 +99,10 @@ for entity in FOCAL:
         add(f"data/raw/{entity}/benchmark_{algo}_combined.npy")
         for level in (3, 10, 20):
             add(f"data/raw/{entity}/replicates_{algo}_combined_L{level}.npy")
+        add(f"data/raw/{entity}/benchmark_{algo}_local_only.npy")
+        for level in (3, 10, 20):
+            add(f"data/raw/{entity}/replicates_{algo}_local_only_L{level}.npy")
+    add(f"data/raw/{entity}/local_only_predictors.txt")
 for entity in NON_FOCAL:
     add(f"data/raw/{entity}/predictors.parquet")
     add(f"data/raw/{entity}/benchmark_random_forest_combined.npy")
@@ -124,7 +131,7 @@ if problems:
 OUT.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for rel, data in members:
-        info = zipfile.ZipInfo(f"{TOP}/{rel}", date_time=(2026, 11, 30, 12, 0, 0))
+        info = zipfile.ZipInfo(f"{TOP}/{rel}", date_time=(2026, 12, 11, 12, 0, 0))
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = 0o644 << 16
         z.writestr(info, data)

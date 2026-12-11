@@ -30,4 +30,6 @@ step "density control (Table S3)" bash -c "$PY -W ignore scripts/robustness_dens
 step "map layers (Figure 4, Figure S2)" bash -c "$PY -W ignore scripts/export_map_layer.py > results/tables/export_map_layer_output.txt"
 step "reg_id for the map layers" $PY -W ignore scripts/add_reg_id.py "$PAPERS/master_table_repaired_v1/combined_data_true_master_repaired_v1.csv"
 step "numbers for Methods and legends" bash -c "$PY -W ignore scripts/final_v1/methods_numbers.py > results/tables/methods_numbers_output.txt"
+step "local-only surfaces into data/raw (Results 3.7)" $PY -W ignore scripts/final_v1/extract_local_only.py
+step "local-only analysis (Table 3, Tables S9 and S10)" bash -c "$PY -W ignore scripts/final_v1/local_only_analysis.py > results/tables/local_only_analysis_output.txt"
 echo "done"

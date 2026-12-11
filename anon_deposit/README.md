@@ -12,8 +12,10 @@ double-anonymous peer review.
 | `data/raw/<entity>/predictors.parquet` | One row per stream segment: segment id, basin id and the predictors used by the models |
 | `data/raw/<entity>/benchmark_<ensemble>_combined.npy` | Clean-data benchmark prediction per segment |
 | `data/raw/<entity>/replicates_<ensemble>_combined_L<3,10,20>.npy` | 30 replicate fits x segments at 3, 10 and 20% contamination (the fits differ in the draw of contaminating records, the draw of pseudo-absences and the seed) |
+| `data/raw/<entity>/benchmark_<ensemble>_local_only.npy`, `replicates_<ensemble>_local_only_L<3,10,20>.npy` | The same for models fitted with local-scale predictors only (focal entities; Results 3.7) |
+| `data/raw/<entity>/local_only_predictors.txt` | The local predictors given to the local-only models |
 | `data/raw/<entity>/segment_record_class.csv` | Record class of every modelled segment (A, B, C) and its distance to the entity's own low-accuracy records (focal entities) |
-| `data/replicate_surfaces_protocol_b/` | Consensus-ensemble surfaces (four algorithms) for the four focal entities |
+| `data/replicate_surfaces_protocol_b/` | Consensus-ensemble surfaces (four algorithms), with all predictors (`__combined__`) and, for the four focal entities, with local predictors only (`__local_only__`) |
 | `results/tables/`, `results/figures_DD/` | Stored outputs of the scripts below |
 | `scripts/`, `src/sdm_geometry/`, `tests/` | Analysis code and tests |
 
@@ -46,11 +48,13 @@ Run every script from this directory.
 | Results 3.3; Table S3 (sparse sampling of predictor space) | `python scripts/robustness_density_control.py` | `results/tables/robustness_density_control.csv` |
 | Results 3.6 (consensus ensemble) | `python scripts/protocol_b_headwater_analysis.py` | `results/tables/protocol_b_headwater.csv` |
 | Results 3.2; Tables S6, S7 and S8 (record classes) | `python scripts/final_v1/record_class_tables.py` | `results/tables/record_class_coverage.csv`, `record_class_gap_bootstrap.csv`, `record_class_distance_to_pool.csv` |
+| Results 3.7; Table 3; Tables S9 and S10; Text S4 (models with local predictors only) | `python scripts/final_v1/local_only_analysis.py` | `results/tables/local_only_panel.csv`, `local_only_record_class.csv`, `local_only_gap_bootstrap.csv`, `local_only_info.csv` |
 | Layers behind Figures 4 and S2 | `python scripts/export_map_layer.py` | `results/tables/map_layer_*.csv` |
 | Check of the pipeline on synthetic data of known structure | `python scripts/01_pilot_synthetic.py` | `results/tables/synthetic_*.csv` |
 | Unit tests | `pytest` | |
 
-`scripts/final_v1/panel_tables.py` writes `panel_mondrian.csv` and
+`scripts/final_v1/extract_local_only.py` put the local-only surfaces into this layout
+and is included for reference. `scripts/final_v1/panel_tables.py` writes `panel_mondrian.csv` and
 `panel_mondrian_xgboost.csv` (the inputs of Figures 1 and 3) from the output of
 `reproduce_tables.py`. `scripts/final_v1/segment_classes.py` derived
 `segment_record_class.csv` from the occurrence table and is included for reference;
